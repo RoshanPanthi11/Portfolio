@@ -2,7 +2,7 @@ import Reveal from "./Reveal";
 
 function SectionHeading({ index, eyebrow, title, highlight, description }) {
   return (
-    <Reveal className="mb-14 md:mb-20 max-w-3xl">
+    <Reveal className="mb-10 md:mb-12 max-w-3xl">
       <p className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.3em] text-zinc-400">
         <span className="text-accent-2">{index}</span>
         <span className="h-px w-10 bg-gradient-to-r from-accent to-accent-2" />

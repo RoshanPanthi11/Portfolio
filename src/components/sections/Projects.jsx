@@ -128,7 +128,7 @@ function Projects() {
   const visible = filter === "All" ? projects : projects.filter((p) => p.category === filter);
 
   return (
-    <section id="projects" className="relative py-24 md:py-32">
+    <section id="projects" className="relative py-14 md:py-[4.5rem]">
       <div
         aria-hidden
         className="pointer-events-none absolute right-0 top-1/4 h-[480px] w-[480px] rounded-full bg-accent/10 blur-[150px]"
@@ -193,7 +193,7 @@ function Projects() {
           </AnimatePresence>
         </motion.div>
 
-        <Reveal className="mt-14 flex justify-center">
+        <Reveal className="mt-10 flex justify-center">
           <a
             href={profile.github}
             target="_blank"

@@ -35,7 +35,7 @@ function CardLabel({ icon: Icon, children }) {
 
 function About() {
   return (
-    <section id="about" className="relative py-24 md:py-32">
+    <section id="about" className="relative py-14 md:py-[4.5rem]">
       <div
         aria-hidden
         className="pointer-events-none absolute right-0 top-40 h-[400px] w-[400px] rounded-full bg-accent/10 blur-[140px]"

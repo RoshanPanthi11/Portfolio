@@ -73,7 +73,7 @@ function Hero() {
   return (
     <section
       id="home"
-      className="relative flex min-h-screen items-center overflow-hidden pt-28 pb-16 lg:pt-24"
+      className="relative flex min-h-screen items-center overflow-hidden pt-28 pb-6 lg:pt-24 lg:pb-16"
     >
       {/* Aurora background */}
       <div aria-hidden className="pointer-events-none absolute inset-0">

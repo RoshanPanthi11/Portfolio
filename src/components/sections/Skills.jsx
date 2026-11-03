@@ -13,7 +13,7 @@ const categoryIcons = {
 
 function Skills() {
   return (
-    <section id="skills" className="relative py-24 md:py-32">
+    <section id="skills" className="relative py-14 md:py-[4.5rem]">
       <div
         aria-hidden
         className="pointer-events-none absolute left-0 top-1/3 h-[420px] w-[420px] rounded-full bg-accent-2/10 blur-[140px]"
