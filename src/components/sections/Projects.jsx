@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { FaGithub } from "react-icons/fa";
-import { ArrowUpRight, ExternalLink, Star } from "lucide-react";
+import { ArrowUpRight, ExternalLink, Lock, Star } from "lucide-react";
 import projects from "../../../data/projects";
 import profile from "../../../data/profile";
 import SectionHeading from "../ui/SectionHeading";
@@ -70,7 +70,7 @@ function ProjectCard({ project, index }) {
 
       <h3 className="relative mt-6 font-display text-2xl font-semibold tracking-tight text-white md:text-[1.7rem]">
         <a
-          href={project.github}
+          href={project.github ?? project.live}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-start gap-2 hover:text-gradient"
@@ -97,15 +97,22 @@ function ProjectCard({ project, index }) {
       </ul>
 
       <div className="relative mt-7 flex flex-wrap items-center gap-3 border-t border-white/[0.07] pt-6">
-        <a
-          href={project.github}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm font-medium text-zinc-200 transition hover:border-white/25 hover:bg-white/[0.08]"
-        >
-          <FaGithub />
-          Source
-        </a>
+        {project.github ? (
+          <a
+            href={project.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm font-medium text-zinc-200 transition hover:border-white/25 hover:bg-white/[0.08]"
+          >
+            <FaGithub />
+            Source
+          </a>
+        ) : (
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/[0.07] px-4 py-2 text-sm font-medium text-zinc-400">
+            <Lock size={14} />
+            Private repo
+          </span>
+        )}
         {project.live && (
           <a
             href={project.live}

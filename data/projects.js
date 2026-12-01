@@ -1,6 +1,18 @@
 // category drives the filter tabs in the Projects section.
 // `live` is optional — add a deployed URL to show a "Live Demo" button.
+// `github` is optional — leave it out for private repos and the card links to `live` instead.
 const projects = [
+  {
+    id: 10,
+    title: "JNEX Nepal — j-nex.com",
+    category: "Frontend",
+    featured: true,
+    description:
+      "The production website for JNEX Nepal, a Japan–Nepal company in IT, fashion and media. Every page is prerendered to static HTML at build time for SEO, with per-page meta tags, JSON-LD structured data, an auto-generated image sitemap, a photo gallery lightbox and a contact form. Deployed on Cloudflare.",
+    technologies: ["React", "Vite", "Tailwind CSS", "React Router", "SSR Prerendering", "Cloudflare"],
+    live: "https://j-nex.com",
+  },
+
   {
     id: 1,
     title: "CodeMentor AI",
