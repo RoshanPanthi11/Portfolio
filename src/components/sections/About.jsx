@@ -1,137 +1,123 @@
-import { GraduationCap, Briefcase, Sparkles, Rocket } from "lucide-react";
-import SectionHeading from "../ui/SectionHeading";
+import { useRef } from "react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { MapPin } from "lucide-react";
+
+import portrait768 from "../../assets/images/roshan-768.webp";
+import portrait480 from "../../assets/images/roshan-480.webp";
+import profile from "../../../data/profile";
+import SectionHeader from "../ui/SectionHeader";
 import Reveal from "../ui/Reveal";
 
-const focusAreas = [
-  "Full Stack Development",
-  "REST API Design",
-  "Responsive UI",
-  "Authentication & RBAC",
-  "Clean Architecture",
+const facts = [
+  { term: "Based in", detail: profile.location },
+  { term: "Education", detail: "BSc CSIT, Trinity International College, 2025" },
+  { term: "Experience", detail: "Frontend Intern, TechTrust Digital Solution, 2025" },
+  { term: "Building now", detail: "A real-time restaurant ordering system, with a team" },
 ];
 
-const learning = [
-  "Advanced FastAPI",
-  "System Design",
-  "AI Engineering",
-  "RAG",
-  "Cloud Deployment",
-  "Scalable Backends",
-];
+const learning = ["Advanced FastAPI", "System design", "AI engineering", "RAG", "Cloud deployment", "Scalable backends"];
 
-const card =
-  "group relative h-full overflow-hidden rounded-3xl border border-white/10 bg-white/[0.025] p-7 md:p-8 transition-colors duration-300 hover:border-white/20";
+function Portrait() {
+  const ref = useRef(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  // a gentle parallax: the photo moves a little slower than its frame
+  const y = useTransform(scrollYProgress, [0, 1], reduce ? ["0%", "0%"] : ["-6%", "6%"]);
 
-function CardLabel({ icon: Icon, children }) {
   return (
-    <p className="flex items-center gap-3 text-xs font-medium uppercase tracking-[0.25em] text-zinc-400">
-      <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-accent/20 to-accent-2/20 text-accent-2 ring-1 ring-white/10">
-        <Icon size={17} />
-      </span>
-      {children}
-    </p>
+    <Reveal className="mx-auto w-full max-w-[22rem] md:max-w-none">
+      <figure ref={ref} className="group relative m-0">
+        <div className="relative aspect-[4/5] overflow-hidden rounded-[1.375rem] border border-ridge bg-raised">
+          <motion.img
+            style={{ y }}
+            src={portrait768}
+            srcSet={`${portrait480} 480w, ${portrait768} 768w`}
+            sizes="(min-width: 768px) 30vw, 22rem"
+            width="768"
+            height="1024"
+            loading="lazy"
+            decoding="async"
+            alt="Roshan Panthi standing outdoors in a black T-shirt, with green hills and a blue sky behind him"
+            className="absolute inset-x-0 -top-[8%] h-[116%] w-full object-cover object-[50%_30%] saturate-[0.88] transition-[filter] duration-700 group-hover:saturate-100"
+          />
+          <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-night/80 to-transparent" />
+        </div>
+        <figcaption className="mt-3 flex items-center gap-1.5 text-sm text-dim">
+          <MapPin aria-hidden className="size-3.5" />
+          {profile.location}
+        </figcaption>
+      </figure>
+    </Reveal>
   );
 }
 
 function About() {
   return (
-    <section id="about" className="relative py-14 md:py-[4.5rem]">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute right-0 top-40 h-[400px] w-[400px] rounded-full bg-accent/10 blur-[140px]"
-      />
-
-      <div className="relative mx-auto max-w-7xl px-6 lg:px-10">
-        <SectionHeading
-          index="01"
-          eyebrow="About Me"
-          title="More than just"
-          highlight="writing code."
+    <section id="about" aria-labelledby="about-title" className="relative py-16 md:py-20">
+      <div className="mx-auto max-w-page px-5 sm:px-8 lg:px-10">
+        <SectionHeader
+          id="about-title"
+          title="About"
+          intro="A frontend developer who learned to love what happens after the request leaves the browser."
         />
 
-        <div className="grid gap-5 lg:grid-cols-3">
-          {/* Bio */}
-          <Reveal className="lg:col-span-2 lg:row-span-2">
-            <div className={card}>
-              <CardLabel icon={Sparkles}>Who I Am</CardLabel>
+        <div className="mt-10 grid gap-12 md:mt-12 md:grid-cols-12 md:gap-10">
+          <div className="md:col-span-5 lg:col-span-4">
+            <Portrait />
+          </div>
 
-              <div className="mt-7 space-y-5 text-lg leading-8 text-zinc-300">
-                <p>
-                  I'm <span className="font-medium text-white">Roshan Panthi</span>, a
-                  passionate Full Stack Web Developer with a Bachelor's degree in
-                  Computer Science and Information Technology.
-                </p>
-                <p>
-                  During my internship, I worked on real-world web applications where I
-                  transformed <span className="text-zinc-200">Figma designs</span> into
-                  production-ready interfaces, developed reusable components, integrated{" "}
-                  <span className="text-zinc-200">REST APIs</span>, and built responsive
-                  user experiences using modern web technologies.
-                </p>
-                <p>
-                  Today I work across the stack — from React and Next.js frontends to{" "}
-                  <span className="text-zinc-200">FastAPI</span> and Node.js backends —
-                  and I'm exploring AI-powered apps with locally running LLMs. I enjoy
-                  clean code, thoughtful design and scalable architecture.
-                </p>
-              </div>
+          <div className="md:col-span-7 lg:col-span-7 lg:col-start-6">
+            <Reveal>
+              <p className="type-heading max-w-[20ch] text-[clamp(1.75rem,3.4vw,2.6rem)] text-snow">
+                Frontend roots, growing backend depth.
+              </p>
+            </Reveal>
 
-              <div className="mt-8 flex flex-wrap gap-2.5">
-                {focusAreas.map((item) => (
-                  <span
+            <Reveal delay={0.05} className="mt-7 max-w-[62ch] space-y-5 text-[1.0625rem] leading-[1.75] text-haze">
+              <p>
+                I&apos;m Roshan, a full stack developer from Kathmandu with a BSc in Computer Science and
+                Information Technology. I started on the frontend, and it&apos;s still where I&apos;m strongest:
+                React, Next.js, TypeScript and Tailwind CSS, turning Figma designs into interfaces that work on
+                every screen size.
+              </p>
+              <p>
+                During my internship at TechTrust Digital Solution I built responsive interfaces and connected
+                them to REST APIs. Since then I&apos;ve been growing my backend skills with Python, FastAPI and
+                SQL: authentication with JWT, role-based access, database migrations and background jobs.
+              </p>
+              <p>
+                I care about software that is reliable, easy to change and still fast when real people use it.
+                These days that means real-time features in a restaurant ordering system, and experimenting with apps built on local
+                language models.
+              </p>
+            </Reveal>
+
+            <Reveal delay={0.1}>
+              <dl className="mt-10 grid gap-x-8 border-t border-ridge sm:grid-cols-2">
+                {facts.map(({ term, detail }) => (
+                  <div key={term} className="border-b border-ridge py-4">
+                    <dt className="text-sm text-dim">{term}</dt>
+                    <dd className="mt-1 text-[15.5px] text-snow">{detail}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Reveal>
+
+            <Reveal delay={0.12} className="mt-9">
+              <h3 className="type-label text-snow">Currently learning</h3>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {learning.map((item) => (
+                  <li
                     key={item}
-                    className="rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 text-sm text-zinc-300"
+                    className="rounded-full border border-glacier/25 bg-glacier/[0.06] px-3.5 py-1 text-sm text-glacier"
                   >
                     {item}
-                  </span>
+                  </li>
                 ))}
-              </div>
-            </div>
-          </Reveal>
-
-          {/* Education */}
-          <Reveal delay={0.1}>
-            <div className={card}>
-              <CardLabel icon={GraduationCap}>Education</CardLabel>
-              <h3 className="mt-6 font-display text-2xl font-semibold">BSc CSIT Graduate</h3>
-              <p className="mt-3 leading-7 text-zinc-300">
-                Strong academic foundation in software development, database systems,
-                networking and modern web technologies.
-              </p>
-            </div>
-          </Reveal>
-
-          {/* Experience */}
-          <Reveal delay={0.2}>
-            <div className={card}>
-              <CardLabel icon={Briefcase}>Experience</CardLabel>
-              <h3 className="mt-6 font-display text-2xl font-semibold">
-                Frontend Developer Intern
-              </h3>
-              <p className="mt-3 leading-7 text-zinc-300">
-                Built responsive interfaces, integrated REST APIs and collaborated with
-                designers to ship production apps with React, Next.js and Tailwind CSS.
-              </p>
-            </div>
-          </Reveal>
-        </div>
-
-        {/* Currently learning */}
-        <Reveal delay={0.1} className="mt-5">
-          <div className={`${card} flex flex-col gap-6 md:flex-row md:items-center md:justify-between`}>
-            <CardLabel icon={Rocket}>Currently Learning</CardLabel>
-            <div className="flex flex-wrap gap-2.5">
-              {learning.map((item) => (
-                <span
-                  key={item}
-                  className="rounded-full border border-accent/25 bg-accent/[0.08] px-4 py-1.5 text-sm text-violet-200"
-                >
-                  {item}
-                </span>
-              ))}
-            </div>
+              </ul>
+            </Reveal>
           </div>
-        </Reveal>
+        </div>
       </div>
     </section>
   );

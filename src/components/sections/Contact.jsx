@@ -1,60 +1,41 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import emailjs from "@emailjs/browser";
-import { Mail, MapPin, Send, Copy, Check, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+import { motion } from "framer-motion";
+import { Copy, Check, Download, Send, Loader2, CheckCircle2, AlertCircle, Clock } from "lucide-react";
 import { FaGithub, FaLinkedinIn } from "react-icons/fa";
 
 import profile from "../../../data/profile";
-import SectionHeading from "../ui/SectionHeading";
 import Reveal from "../ui/Reveal";
+import { Button, ButtonLink } from "../ui/Button";
 
-const socials = [
-  { icon: FaGithub, href: profile.github, label: "GitHub", handle: "@RoshanPanthi11" },
-  { icon: FaLinkedinIn, href: profile.linkedin, label: "LinkedIn", handle: "Roshan Panthi" },
-];
+const emailjsConfig = {
+  serviceId: import.meta.env.VITE_EMAILJS_SERVICE_ID,
+  templateId: import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
+  publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY,
+};
+// The form only appears when EmailJS is configured, so it can never be shown broken
+const formEnabled = Object.values(emailjsConfig).every(Boolean);
 
-const inputClass =
-  "peer w-full rounded-2xl border border-white/10 bg-black/30 px-5 pb-3 pt-6 text-white placeholder-transparent outline-none transition focus:border-accent/60 focus:bg-black/40 focus:ring-4 focus:ring-accent/10";
+const ease = [0.22, 1, 0.36, 1];
 
-const labelClass =
-  "pointer-events-none absolute left-5 top-2 text-xs text-zinc-400 transition-all peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-xs peer-focus:text-accent-2";
+const formatTime = (timeZone) =>
+  new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", minute: "2-digit" }).format(new Date());
 
-function Field({ as = "input", label, name, ...props }) {
-  const Component = as;
+function useLocalTime(timeZone) {
+  const [time, setTime] = useState(() => formatTime(timeZone));
 
-  return (
-    <div className="relative">
-      <Component id={name} name={name} placeholder={label} className={inputClass} {...props} />
-      <label htmlFor={name} className={labelClass}>
-        {label}
-      </label>
-    </div>
-  );
+  useEffect(() => {
+    const id = setInterval(() => setTime(formatTime(timeZone)), 30_000);
+    return () => clearInterval(id);
+  }, [timeZone]);
+
+  return time;
 }
 
-function Contact() {
-  const form = useRef();
-  const [status, setStatus] = useState("idle"); // idle | sending | success | error
+function CopyEmail() {
   const [copied, setCopied] = useState(false);
 
-  const sendEmail = (e) => {
-    e.preventDefault();
-    setStatus("sending");
-
-    emailjs
-      .sendForm(
-        import.meta.env.VITE_EMAILJS_SERVICE_ID,
-        import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
-        form.current,
-        { publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY }
-      )
-      .then(() => {
-        setStatus("success");
-        form.current.reset();
-      })
-      .catch(() => setStatus("error"));
-  };
-
-  const copyEmail = async () => {
+  const copy = async () => {
     try {
       await navigator.clipboard.writeText(profile.email);
       setCopied(true);
@@ -65,137 +46,177 @@ function Contact() {
   };
 
   return (
-    <section id="contact" className="relative py-14 md:py-[4.5rem]">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute bottom-0 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-accent/15 blur-[160px]"
-      />
+    <button
+      type="button"
+      onClick={copy}
+      className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-ridge px-3.5 py-1.5 text-sm text-haze transition hover:border-marigold hover:text-marigold"
+    >
+      {copied ? <Check aria-hidden className="size-4 text-leaf" /> : <Copy aria-hidden className="size-4" />}
+      <span aria-live="polite">{copied ? "Copied" : "Copy email"}</span>
+    </button>
+  );
+}
 
-      <div className="relative mx-auto max-w-7xl px-6 lg:px-10">
-        <SectionHeading
-          index="04"
-          eyebrow="Contact"
-          title="Let's build"
-          highlight="something together."
-          description="Have a project idea, a job opportunity, or just want to say hi? My inbox is always open — I'll get back to you as soon as I can."
-        />
+const fieldClass =
+  "mt-1.5 block w-full rounded-xl border border-ridge bg-night px-4 py-3 text-[15.5px] text-snow placeholder:text-dim outline-none transition focus:border-marigold focus:ring-4 focus:ring-marigold/15";
 
-        <div className="grid gap-5 lg:grid-cols-[1fr_1.3fr]">
-          {/* LEFT */}
-          <Reveal className="flex min-w-0 flex-col gap-5">
-            <div className="rounded-3xl border border-white/10 bg-white/[0.025] p-7">
-              <p className="text-xs font-medium uppercase tracking-[0.25em] text-zinc-400">Email</p>
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                <a
-                  href={`mailto:${profile.email}`}
-                  className="flex min-w-0 items-center gap-3 text-lg text-white transition hover:text-accent-2"
-                >
-                  <Mail size={20} className="shrink-0 text-zinc-300" />
-                  <span className="break-all">{profile.email}</span>
-                </a>
-                <button
-                  type="button"
-                  onClick={copyEmail}
-                  aria-label="Copy email address"
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 px-3 py-1.5 text-xs text-zinc-300 transition hover:border-white/25 hover:text-white"
-                >
-                  {copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
-                  {copied ? "Copied" : "Copy"}
-                </button>
-              </div>
-            </div>
+function Field({ label, name, as = "input", ...props }) {
+  const Component = as;
+  return (
+    <div>
+      <label htmlFor={name} className="text-sm font-medium text-haze">
+        {label}
+      </label>
+      <Component id={name} name={name} className={fieldClass} {...props} />
+    </div>
+  );
+}
 
-            <div className="rounded-3xl border border-white/10 bg-white/[0.025] p-7">
-              <p className="text-xs font-medium uppercase tracking-[0.25em] text-zinc-400">
-                Location
-              </p>
-              <p className="mt-3 flex items-center gap-3 text-lg text-white">
-                <MapPin size={20} className="text-zinc-300" />
-                {profile.location}
-              </p>
-              <p className="mt-2 text-sm text-zinc-400">
-                Nepal Time (UTC+5:45)
-              </p>
-            </div>
+function MessageForm() {
+  const form = useRef(null);
+  const [status, setStatus] = useState("idle"); // idle | sending | sent | failed
 
-            <div className="grid gap-5 sm:grid-cols-2">
-              {socials.map(({ icon: Icon, href, label, handle }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex items-center gap-4 rounded-3xl border border-white/10 bg-white/[0.025] p-5 transition hover:border-white/25 hover:bg-white/[0.05]"
-                >
-                  <span className="grid h-11 w-11 place-items-center rounded-2xl bg-white/[0.06] text-lg text-zinc-300 transition group-hover:bg-accent group-hover:text-ink">
-                    <Icon />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-sm font-medium text-white">{label}</span>
-                    <span className="block truncate text-xs text-zinc-400">{handle}</span>
-                  </span>
-                </a>
-              ))}
-            </div>
+  const send = (e) => {
+    e.preventDefault();
+    setStatus("sending");
+    emailjs
+      .sendForm(emailjsConfig.serviceId, emailjsConfig.templateId, form.current, {
+        publicKey: emailjsConfig.publicKey,
+      })
+      .then(() => {
+        setStatus("sent");
+        form.current?.reset();
+      })
+      .catch(() => setStatus("failed"));
+  };
+
+  return (
+    <form ref={form} onSubmit={send} className="rounded-[1.375rem] border border-ridge bg-raised/70 p-6 sm:p-7">
+      <h3 className="type-label text-lg text-snow">Send a message</h3>
+      <div className="mt-5 space-y-4">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Name" name="user_name" type="text" autoComplete="name" required />
+          <Field label="Email" name="user_email" type="email" autoComplete="email" required />
+        </div>
+        <Field label="Subject" name="subject" type="text" required />
+        <Field label="Message" name="message" as="textarea" rows={5} required className={`${fieldClass} resize-y`} />
+      </div>
+
+      <Button type="submit" disabled={status === "sending"} className="mt-6 w-full disabled:cursor-wait disabled:opacity-70">
+        {status === "sending" ? (
+          <>
+            <Loader2 aria-hidden className="size-4 animate-spin" />
+            Sending
+          </>
+        ) : (
+          <>
+            Send message
+            <Send aria-hidden className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </>
+        )}
+      </Button>
+
+      <div aria-live="polite" className="mt-4 empty:mt-0">
+        {status === "sent" && (
+          <p className="flex items-start gap-2 text-sm text-leaf">
+            <CheckCircle2 aria-hidden className="mt-0.5 size-4 shrink-0" />
+            Message sent. I&apos;ll reply to the email address you gave.
+          </p>
+        )}
+        {status === "failed" && (
+          <p className="flex items-start gap-2 text-sm text-[#ff9b8f]">
+            <AlertCircle aria-hidden className="mt-0.5 size-4 shrink-0" />
+            <span>
+              The message didn&apos;t go through. Email me directly at{" "}
+              <a href={`mailto:${profile.email}`} className="underline underline-offset-2">
+                {profile.email}
+              </a>
+              .
+            </span>
+          </p>
+        )}
+      </div>
+    </form>
+  );
+}
+
+function Contact() {
+  const time = useLocalTime(profile.timeZone);
+
+  return (
+    <section id="contact" aria-labelledby="contact-title" className="relative overflow-hidden py-16 md:py-24">
+      <div className="relative mx-auto max-w-page px-5 sm:px-8 lg:px-10">
+        <div className="relative pt-10 md:pt-12">
+          <motion.div
+            aria-hidden
+            className="absolute inset-x-0 top-0 h-px origin-left bg-ridge"
+            initial={{ scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 1.1, ease }}
+          />
+          <span aria-hidden className="absolute -top-[5px] left-0 size-[11px] rounded-full border-2 border-marigold bg-marigold" />
+
+          <Reveal>
+            <h2 id="contact-title" className="type-display max-w-[14ch] text-[clamp(2.6rem,7vw,6rem)] text-snow">
+              Have an opportunity? Let&apos;s build something meaningful.
+            </h2>
           </Reveal>
+        </div>
 
-          {/* FORM */}
-          <Reveal delay={0.1} className="min-w-0">
-            <form
-              ref={form}
-              onSubmit={sendEmail}
-              className="space-y-4 rounded-3xl border border-white/10 bg-white/[0.025] p-6 backdrop-blur-xl md:p-8"
-            >
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Your name" name="user_name" type="text" autoComplete="name" required />
-                <Field
-                  label="Your email"
-                  name="user_email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                />
-              </div>
-              <Field label="Subject" name="subject" type="text" required />
-              <Field as="textarea" label="Your message" name="message" rows={6} required />
+        <div className={`mt-12 grid gap-12 md:mt-14 ${formEnabled ? "lg:grid-cols-12 lg:gap-14" : ""}`}>
+          <Reveal delay={0.06} className={formEnabled ? "lg:col-span-7" : ""}>
+            <p className="flex max-w-[56ch] items-start gap-3 text-lg leading-relaxed text-haze">
+              <span className="relative mt-2.5 flex size-2 shrink-0">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-leaf opacity-60" />
+                <span className="relative inline-flex size-2 rounded-full bg-leaf" />
+              </span>
+              <span>
+                <span className="text-snow">{profile.availability}</span>, whether that&apos;s a full-time role or a
+                project. Email is the quickest way to reach me.
+              </span>
+            </p>
 
-              <button
-                type="submit"
-                disabled={status === "sending"}
-                className="group flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-accent to-accent-2 py-4 font-semibold text-ink shadow-[0_10px_40px_-12px_rgba(180,167,245,0.35)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
+            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-4">
+              <a
+                href={`mailto:${profile.email}`}
+                className="type-heading group relative break-all text-[clamp(1.5rem,4.2vw,2.75rem)] text-snow transition-colors hover:text-marigold"
               >
-                {status === "sending" ? (
-                  <>
-                    <Loader2 size={18} className="animate-spin" />
-                    Sending…
-                  </>
-                ) : (
-                  <>
-                    Send Message
-                    <Send
-                      size={17}
-                      className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                    />
-                  </>
-                )}
-              </button>
+                {profile.email}
+                <span
+                  aria-hidden
+                  className="absolute -bottom-1 left-0 h-[2px] w-full origin-left scale-x-0 bg-marigold transition-transform duration-500 ease-out group-hover:scale-x-100"
+                />
+              </a>
+              <CopyEmail />
+            </div>
 
-              <div aria-live="polite">
-                {status === "success" && (
-                  <p className="flex items-center justify-center gap-2 rounded-xl bg-emerald-400/10 px-4 py-3 text-sm text-emerald-300">
-                    <CheckCircle2 size={16} />
-                    Thanks! Your message has been sent.
-                  </p>
-                )}
-                {status === "error" && (
-                  <p className="flex items-center justify-center gap-2 rounded-xl bg-red-400/10 px-4 py-3 text-sm text-red-300">
-                    <AlertCircle size={16} />
-                    Something went wrong. Please email me directly instead.
-                  </p>
-                )}
-              </div>
-            </form>
+            <div className="mt-9 flex flex-wrap gap-3">
+              <ButtonLink href={profile.linkedin} external variant="secondary">
+                <FaLinkedinIn aria-hidden className="size-4" />
+                LinkedIn
+              </ButtonLink>
+              <ButtonLink href={profile.github} external variant="secondary">
+                <FaGithub aria-hidden className="size-4" />
+                GitHub
+              </ButtonLink>
+              <ButtonLink href={profile.resume} download={profile.resumeFileName}>
+                <Download aria-hidden className="size-4 transition-transform group-hover:translate-y-0.5" />
+                Download CV
+              </ButtonLink>
+            </div>
+
+            <p className="mt-9 flex items-center gap-2 text-sm text-dim">
+              <Clock aria-hidden className="size-4" />
+              It&apos;s {time} in Kathmandu ({profile.timeZoneLabel}).
+            </p>
           </Reveal>
+
+          {formEnabled && (
+            <Reveal delay={0.12} className="lg:col-span-5">
+              <MessageForm />
+            </Reveal>
+          )}
         </div>
       </div>
     </section>

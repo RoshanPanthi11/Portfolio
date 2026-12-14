@@ -1,221 +1,287 @@
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { ArrowUpRight, Lock, X, Plus } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
-import { ArrowUpRight, ExternalLink, Lock, Star } from "lucide-react";
+
 import projects from "../../../data/projects";
 import profile from "../../../data/profile";
-import SectionHeading from "../ui/SectionHeading";
+import SectionHeader from "../ui/SectionHeader";
 import Reveal from "../ui/Reveal";
+import TechList from "../ui/TechList";
+import ProjectPreview from "../ui/ProjectPreview";
+import ProjectDialog from "../ui/ProjectDialog";
+import { Button, ButtonLink } from "../ui/Button";
 
-const filters = ["All", ...new Set(projects.map((p) => p.category))];
+const ease = [0.22, 1, 0.36, 1];
+const categories = ["All", ...new Set(projects.map((p) => p.category))];
 
-const categoryStyles = {
-  AI: "text-fuchsia-300 bg-fuchsia-400/10 ring-fuchsia-400/20",
-  Backend: "text-emerald-300 bg-emerald-400/10 ring-emerald-400/20",
-  "Full Stack": "text-sky-300 bg-sky-400/10 ring-sky-400/20",
-  Frontend: "text-amber-300 bg-amber-400/10 ring-amber-400/20",
-};
+function ProjectLinks({ project, compact = false }) {
+  const linkClass = compact
+    ? "relative z-10 inline-flex items-center gap-1.5 text-sm font-medium text-haze transition-colors hover:text-marigold"
+    : "inline-flex items-center gap-2 text-[15px] font-medium text-haze transition-colors hover:text-marigold";
 
-// Track the cursor so a soft spotlight follows it across the card
-function handleSpotlight(e) {
-  const rect = e.currentTarget.getBoundingClientRect();
-  e.currentTarget.style.setProperty("--x", `${e.clientX - rect.left}px`);
-  e.currentTarget.style.setProperty("--y", `${e.clientY - rect.top}px`);
+  return (
+    <>
+      {project.live && (
+        <a href={project.live.url} target="_blank" rel="noopener noreferrer" className={linkClass}>
+          {project.live.label}
+          <ArrowUpRight aria-hidden className="size-4" />
+          <span className="sr-only">(opens {project.preview.host ?? "the site"} in a new tab)</span>
+        </a>
+      )}
+      {project.github ? (
+        <a href={project.github} target="_blank" rel="noopener noreferrer" className={linkClass}>
+          <FaGithub aria-hidden className="size-4" />
+          {compact ? "Code" : "Source code"}
+          <span className="sr-only"> for {project.title} on GitHub</span>
+        </a>
+      ) : (
+        <span className={`inline-flex items-center gap-1.5 text-sm text-dim ${compact ? "relative z-10" : ""}`}>
+          <Lock aria-hidden className="size-3.5" />
+          {compact ? "Private repo" : project.repoNote}
+        </span>
+      )}
+    </>
+  );
 }
 
-function ProjectCard({ project, index }) {
+// Large case-study row. Team projects lead with what Roshan did; the rest with what the project does.
+function FeaturedProject({ project, index, onOpen }) {
+  const flipped = index % 2 === 1;
+  const highlights = (project.contributions ?? project.features).slice(0, 3);
+
+  return (
+    <article
+      id={`project-${project.slug}`}
+      aria-labelledby={`title-${project.slug}`}
+      className="grid scroll-mt-24 items-center gap-8 lg:grid-cols-12 lg:gap-12"
+    >
+      <Reveal className={`min-w-0 lg:col-span-7 ${flipped ? "lg:order-2" : ""}`}>
+        <button
+          type="button"
+          onClick={() => onOpen(project.slug)}
+          className="group block w-full cursor-zoom-in rounded-2xl text-left"
+          aria-label={`Open details for ${project.title}`}
+        >
+          <ProjectPreview project={project} />
+        </button>
+      </Reveal>
+
+      <Reveal delay={0.06} className={`min-w-0 lg:col-span-5 ${flipped ? "lg:order-1" : ""}`}>
+        <p className="text-sm text-dim">
+          {project.context}, {project.year}
+        </p>
+        <h3 id={`title-${project.slug}`} className="type-heading mt-2 text-[clamp(2rem,4vw,2.75rem)] text-snow">
+          {project.title}
+        </h3>
+        <p className="mt-2 text-lg leading-snug text-snow/85">{project.tagline}</p>
+        <p className="mt-4 leading-relaxed text-haze">{project.problem}</p>
+
+        <h4 className="type-label mt-6 text-sm text-snow">{project.contributions ? "My part" : "What it does"}</h4>
+        <ul className="mt-2.5 space-y-2">
+          {highlights.map((item) => (
+            <li key={item} className="grid grid-cols-[0.875rem_1fr] gap-x-2.5 text-[15px] leading-relaxed text-haze">
+              <span aria-hidden className="mt-[0.6em] size-1.5 rounded-full bg-marigold" />
+              {item}
+            </li>
+          ))}
+        </ul>
+
+        <TechList items={project.technologies} max={6} className="mt-6" />
+
+        <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Button variant="secondary" onClick={() => onOpen(project.slug)} className="!px-5 !py-2.5 text-sm">
+            <Plus aria-hidden className="size-4 transition-transform group-hover:rotate-90" />
+            Details
+          </Button>
+          <ProjectLinks project={project} />
+        </div>
+      </Reveal>
+    </article>
+  );
+}
+
+// Compact card. The title's button stretches over the whole card; links sit above it.
+function ProjectCard({ project, onOpen }) {
   return (
     <motion.article
       layout
-      initial={{ opacity: 0, y: 24 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.96 }}
-      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-      onMouseMove={handleSpotlight}
-      className="group relative flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.025] p-7 transition-colors duration-300 hover:border-white/20 md:p-8"
+      initial={{ opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "0px 0px -8% 0px" }}
+      exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.2 } }}
+      transition={{ duration: 0.45, ease }}
+      className="group relative flex min-w-0 flex-col"
     >
-      {/* Spotlight */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        style={{
-          background:
-            "radial-gradient(420px circle at var(--x) var(--y), rgba(180,167,245,0.08), transparent 60%)",
-        }}
-      />
-      {/* Top accent line */}
-      <div
-        aria-hidden
-        className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/60 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-      />
+      <ProjectPreview project={project} sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw" />
 
-      <div className="relative flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <span
-            className={`rounded-full px-3 py-1 text-xs font-medium ring-1 ${categoryStyles[project.category]}`}
+      <div className="mt-5 flex items-baseline justify-between gap-3">
+        <h3 className="type-label text-[1.2rem] leading-snug text-snow">
+          <button
+            type="button"
+            onClick={() => onOpen(project.slug)}
+            className="text-left after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-marigold"
           >
-            {project.category}
-          </span>
-          {project.featured && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.06] px-3 py-1 text-xs font-medium text-zinc-300 ring-1 ring-white/10">
-              <Star size={12} className="fill-amber-300 text-amber-300" />
-              Featured
-            </span>
-          )}
-        </div>
-        <span className="font-mono text-sm text-zinc-500">
-          {String(index + 1).padStart(2, "0")}
-        </span>
+            {project.title}
+          </button>
+        </h3>
+        <span className="shrink-0 text-sm text-dim">{project.year}</span>
       </div>
-
-      <h3 className="relative mt-6 font-display text-2xl font-semibold tracking-tight text-white md:text-[1.7rem]">
-        <a
-          href={project.github ?? project.live}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-start gap-2 hover:text-gradient"
-        >
-          {project.title}
-          <ArrowUpRight
-            size={22}
-            className="mt-1 shrink-0 text-zinc-400 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white"
-          />
-        </a>
-      </h3>
-
-      <p className="relative mt-4 flex-1 leading-7 text-zinc-300">{project.description}</p>
-
-      <ul className="relative mt-6 flex flex-wrap gap-2" aria-label="Technologies used">
-        {project.technologies.map((tech) => (
-          <li
-            key={tech}
-            className="rounded-md border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 font-mono text-xs text-zinc-300"
-          >
-            {tech}
-          </li>
-        ))}
-      </ul>
-
-      <div className="relative mt-7 flex flex-wrap items-center gap-3 border-t border-white/[0.07] pt-6">
-        {project.github ? (
-          <a
-            href={project.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm font-medium text-zinc-200 transition hover:border-white/25 hover:bg-white/[0.08]"
-          >
-            <FaGithub />
-            Source
-          </a>
-        ) : (
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/[0.07] px-4 py-2 text-sm font-medium text-zinc-400">
-            <Lock size={14} />
-            Private repo
-          </span>
-        )}
-        {project.live && (
-          <a
-            href={project.live}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-ink transition hover:bg-accent/85"
-          >
-            <ExternalLink size={15} />
-            Live Demo
-          </a>
-        )}
+      <p className="mt-1.5 text-[15px] leading-relaxed text-haze">{project.tagline}</p>
+      <TechList items={project.technologies} max={3} className="mt-4" />
+      <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <ProjectLinks project={project} compact />
       </div>
     </motion.article>
   );
 }
 
-function Projects() {
-  const [filter, setFilter] = useState("All");
+function FilterBar({ category, onCategory, techFilter, onClearTech, resultCount }) {
+  return (
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
+        <div role="group" aria-label="Filter projects by type" className="inline-flex gap-1 rounded-full border border-ridge p-1">
+          {categories.map((c) => {
+            const count = c === "All" ? projects.length : projects.filter((p) => p.category === c).length;
+            const selected = category === c;
+            return (
+              <button
+                key={c}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => onCategory(c)}
+                className={`relative isolate whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+                  selected ? "text-night" : "text-haze hover:text-snow"
+                }`}
+              >
+                {selected && (
+                  <motion.span
+                    layoutId="project-filter"
+                    className="absolute inset-0 -z-10 rounded-full bg-marigold"
+                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                  />
+                )}
+                {c}
+                <span className={`ml-1.5 text-xs tabular-nums ${selected ? "text-night/70" : "text-dim"}`}>{count}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
-  const visible = filter === "All" ? projects : projects.filter((p) => p.category === filter);
+      <div className="flex min-h-9 items-center gap-3" aria-live="polite">
+        {techFilter && (
+          <>
+            <span className="text-sm text-haze">
+              {resultCount} {resultCount === 1 ? "project uses" : "projects use"}{" "}
+              <span className="text-snow">{techFilter.name}</span>
+            </span>
+            <button
+              type="button"
+              onClick={onClearTech}
+              className="inline-flex items-center gap-1 rounded-full border border-ridge px-3 py-1 text-sm text-haze transition hover:border-marigold hover:text-marigold"
+            >
+              <X aria-hidden className="size-3.5" />
+              Clear
+              <span className="sr-only"> the {techFilter.name} filter</span>
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Projects({ category, onCategory, techFilter, onClearTech }) {
+  const [openSlug, setOpenSlug] = useState(null);
+
+  const openProject = useCallback((slug) => setOpenSlug(slug), []);
+  const closeProject = useCallback(() => setOpenSlug(null), []);
+  const openedProject = projects.find((p) => p.slug === openSlug);
+
+  const filtering = category !== "All" || Boolean(techFilter);
+  const visible = useMemo(
+    () =>
+      projects.filter(
+        (p) => (category === "All" || p.category === category) && (!techFilter || techFilter.slugs.includes(p.slug))
+      ),
+    [category, techFilter]
+  );
+
+  const featured = projects.filter((p) => p.featured);
+  const more = projects.filter((p) => !p.featured);
 
   return (
-    <section id="projects" className="relative py-14 md:py-[4.5rem]">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute right-0 top-1/4 h-[480px] w-[480px] rounded-full bg-accent/10 blur-[150px]"
-      />
-
-      <div className="relative mx-auto max-w-7xl px-6 lg:px-10">
-        <SectionHeading
-          index="03"
-          eyebrow="Projects"
-          title="Selected"
-          highlight="work."
-          description="From AI assistants and secure FastAPI backends to real-time apps and polished frontends — a selection of things I've built."
+    <section id="projects" aria-labelledby="projects-title" className="relative py-16 md:py-20">
+      <div className="mx-auto max-w-page px-5 sm:px-8 lg:px-10">
+        <SectionHeader
+          id="projects-title"
+          title="Projects"
+          intro="What I've built, the problem each project solves and, for team work, the part I built myself."
         />
 
-        <Reveal className="mb-10 -mx-6 overflow-x-auto px-6 sm:mx-0 sm:px-0">
-          <div
-            role="tablist"
-            aria-label="Filter projects by category"
-            className="inline-flex gap-1 rounded-full border border-white/10 bg-white/[0.03] p-1"
-          >
-            {filters.map((f) => {
-              const count =
-                f === "All" ? projects.length : projects.filter((p) => p.category === f).length;
-
-              return (
-                <button
-                  key={f}
-                  type="button"
-                  role="tab"
-                  aria-selected={filter === f}
-                  onClick={() => setFilter(f)}
-                  className={`relative isolate whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-colors ${
-                    filter === f ? "text-ink" : "text-zinc-300 hover:text-white"
-                  }`}
-                >
-                  {filter === f && (
-                    <motion.span
-                      layoutId="project-filter"
-                      className="absolute inset-0 -z-10 rounded-full bg-accent"
-                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                    />
-                  )}
-                  {f}
-                  <span className={`ml-1.5 text-xs ${filter === f ? "text-ink/60" : "text-zinc-500"}`}>
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+        <Reveal className="mt-10 md:mt-12">
+          <FilterBar
+            category={category}
+            onCategory={onCategory}
+            techFilter={techFilter}
+            onClearTech={onClearTech}
+            resultCount={visible.length}
+          />
         </Reveal>
 
-        <motion.div layout className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          <AnimatePresence mode="popLayout">
-            {visible.map((project) => (
-              <ProjectCard
-                key={project.id}
-                project={project}
-                index={projects.indexOf(project)}
-              />
-            ))}
-          </AnimatePresence>
-        </motion.div>
+        {filtering ? (
+          <motion.div layout className="mt-10 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+            <AnimatePresence mode="popLayout">
+              {visible.map((project) => (
+                <ProjectCard key={project.slug} project={project} onOpen={openProject} />
+              ))}
+            </AnimatePresence>
+            {visible.length === 0 && (
+              <p className="text-haze sm:col-span-2 lg:col-span-3">
+                No project matches both filters. Pick another type or clear the skill filter.
+              </p>
+            )}
+          </motion.div>
+        ) : (
+          <>
+            <div className="mt-12 space-y-20 md:space-y-24">
+              {featured.map((project, i) => (
+                <FeaturedProject key={project.slug} project={project} index={i} onOpen={openProject} />
+              ))}
+            </div>
 
-        <Reveal className="mt-10 flex justify-center">
-          <a
-            href={profile.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group inline-flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.03] px-7 py-3.5 text-zinc-300 transition hover:border-white/25 hover:text-white"
-          >
-            <FaGithub className="text-lg" />
-            See more on GitHub
+            <div className="mt-20 border-t border-ridge pt-10 md:mt-24">
+              <Reveal className="flex flex-wrap items-end justify-between gap-4">
+                <h3 className="type-heading text-[clamp(1.6rem,3vw,2.1rem)] text-snow">More projects</h3>
+                <p className="max-w-[44ch] text-[15px] text-haze">
+                  Storefronts, APIs, real-time experiments and tools, most of them built to learn something new.
+                </p>
+              </Reveal>
+              <div className="mt-10 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+                {more.map((project) => (
+                  <ProjectCard key={project.slug} project={project} onOpen={openProject} />
+                ))}
+              </div>
+            </div>
+          </>
+        )}
+
+        <Reveal className="mt-16 flex justify-center">
+          <ButtonLink href={profile.github} external variant="secondary">
+            <FaGithub aria-hidden className="size-4" />
+            Everything else on GitHub
             <ArrowUpRight
-              size={18}
-              className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              aria-hidden
+              className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
             />
-          </a>
+          </ButtonLink>
         </Reveal>
       </div>
+
+      <AnimatePresence>
+        {openedProject && <ProjectDialog key={openedProject.slug} project={openedProject} onClose={closeProject} />}
+      </AnimatePresence>
     </section>
   );
 }

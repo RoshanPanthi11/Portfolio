@@ -1,77 +1,103 @@
 import { motion } from "framer-motion";
-import { Layout, Server, Database, Wrench } from "lucide-react";
-import skills from "../../../data/skills";
-import SectionHeading from "../ui/SectionHeading";
+import { ArrowDownRight } from "lucide-react";
+import skillGroups, { projectsUsing } from "../../../data/skills";
+import projects from "../../../data/projects";
+import SectionHeader from "../ui/SectionHeader";
 import Reveal from "../ui/Reveal";
 
-const categoryIcons = {
-  Frontend: Layout,
-  Backend: Server,
-  Database: Database,
-  "Tools & AI": Wrench,
-};
+const MAX_DOTS = 8;
 
-function Skills() {
+// One dot per project that uses the skill. The dots fill in, one after another,
+// when the list scrolls into view: an indicator built from evidence, not a guess.
+function Evidence({ count }) {
+  const dots = Math.min(count, MAX_DOTS);
   return (
-    <section id="skills" className="relative py-14 md:py-[4.5rem]">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute left-0 top-1/3 h-[420px] w-[420px] rounded-full bg-accent-2/10 blur-[140px]"
-      />
+    <span aria-hidden className="hidden items-center gap-1 sm:flex">
+      {Array.from({ length: dots }, (_, i) => (
+        <motion.span
+          key={i}
+          className="size-[7px] rounded-full bg-marigold"
+          variants={{ hidden: { scale: 0, opacity: 0 }, show: { scale: 1, opacity: 1 } }}
+          transition={{ duration: 0.35, delay: 0.15 + i * 0.06, ease: [0.22, 1, 0.36, 1] }}
+        />
+      ))}
+      {count > MAX_DOTS && <span className="ml-0.5 text-xs text-dim">+</span>}
+    </span>
+  );
+}
 
-      <div className="relative mx-auto max-w-7xl px-6 lg:px-10">
-        <SectionHeading
-          index="02"
-          eyebrow="Skills"
-          title="My"
-          highlight="tech stack."
-          description="Tools and technologies I use to design, build and ship applications end to end — from pixel-perfect interfaces to secure, well-structured APIs."
+function SkillRow({ skill, onSelect }) {
+  const Icon = skill.icon;
+  const used = projectsUsing(skill, projects);
+  const count = used.length;
+
+  const icon = (
+    <Icon
+      aria-hidden
+      className="size-5 shrink-0 text-haze transition-colors duration-300 group-hover:text-[var(--brand)] group-focus-visible:text-[var(--brand)]"
+    />
+  );
+
+  if (count === 0) {
+    return (
+      <li style={{ "--brand": skill.color }} className="group flex items-center gap-4 py-3.5">
+        {icon}
+        <span className="flex-1 text-[16px] font-medium text-snow">{skill.name}</span>
+        <span className="text-sm text-dim">{skill.note}</span>
+      </li>
+    );
+  }
+
+  const label = `${count} ${count === 1 ? "project" : "projects"}`;
+
+  return (
+    <li style={{ "--brand": skill.color }}>
+      <button
+        type="button"
+        onClick={() => onSelect({ name: skill.name, slugs: used.map((p) => p.slug) })}
+        aria-label={`${skill.name}: used in ${label}. Show them in Projects.`}
+        className="group -mx-3 flex w-[calc(100%+1.5rem)] items-center gap-4 rounded-xl px-3 py-3.5 text-left transition-colors hover:bg-white/[0.035]"
+      >
+        {icon}
+        <span className="flex-1 text-[16px] font-medium text-snow">{skill.name}</span>
+        <Evidence count={count} />
+        <span className="w-[5.75rem] text-right text-sm text-haze tabular-nums">{label}</span>
+        <ArrowDownRight
+          aria-hidden
+          className="size-4 shrink-0 text-dim transition-all duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5 group-hover:text-marigold"
+        />
+      </button>
+    </li>
+  );
+}
+
+function Skills({ onSelectSkill }) {
+  return (
+    <section id="skills" aria-labelledby="skills-title" className="relative py-16 md:py-20">
+      <div className="mx-auto max-w-page px-5 sm:px-8 lg:px-10">
+        <SectionHeader
+          id="skills-title"
+          title="Skills"
+          intro="The tools I use, with the number of projects on this page that use each one. Select a skill to see those projects."
         />
 
-        <div className="grid gap-5 md:grid-cols-2">
-          {skills.map((group, groupIndex) => {
-            const CategoryIcon = categoryIcons[group.category];
-
-            return (
-              <Reveal key={group.category} delay={groupIndex * 0.08}>
-                <div className="h-full rounded-3xl border border-white/10 bg-white/[0.025] p-5 transition-colors hover:border-white/20 sm:p-7 md:p-8">
-                  <div className="flex items-center justify-between">
-                    <h3 className="flex items-center gap-3 font-display text-xl font-semibold">
-                      <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-accent/20 to-accent-2/20 text-accent-2 ring-1 ring-white/10">
-                        <CategoryIcon size={18} />
-                      </span>
-                      {group.category}
-                    </h3>
-                    <span className="font-mono text-xs text-zinc-500">
-                      {String(group.items.length).padStart(2, "0")}
-                    </span>
-                  </div>
-
-                  <ul className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                    {group.items.map((skill) => {
-                      const Icon = skill.icon;
-
-                      return (
-                        <motion.li
-                          key={skill.name}
-                          whileHover={{ y: -3 }}
-                          transition={{ duration: 0.2 }}
-                          style={{ "--brand": skill.color }}
-                          className="group/skill flex items-center gap-2.5 rounded-2xl border border-white/[0.07] bg-white/[0.02] px-3 py-3 sm:gap-3 sm:px-4 transition-colors hover:border-white/20 hover:bg-white/[0.05]"
-                        >
-                          <Icon
-                            aria-hidden
-                            className="shrink-0 text-xl text-zinc-300 transition-colors duration-300 group-hover/skill:text-[var(--brand)]"
-                          />
-                          <span className="text-sm leading-tight text-zinc-300">{skill.name}</span>
-                        </motion.li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              </Reveal>
-            );
-          })}
+        <div className="mt-10 grid gap-x-14 gap-y-12 md:mt-12 lg:grid-cols-2">
+          {skillGroups.map((group, g) => (
+            <Reveal key={group.name} delay={(g % 2) * 0.06}>
+              <h3 className="type-heading text-[1.6rem] text-snow">{group.name}</h3>
+              <p className="mt-1 text-[15px] text-dim">{group.summary}</p>
+              <motion.ul
+                initial="hidden"
+                whileInView="show"
+                viewport={{ once: true, margin: "0px 0px -15% 0px" }}
+                className="mt-4 divide-y divide-ridge border-y border-ridge"
+              >
+                {group.skills.map((skill) => (
+                  <SkillRow key={skill.name} skill={skill} onSelect={onSelectSkill} />
+                ))}
+              </motion.ul>
+            </Reveal>
+          ))}
         </div>
       </div>
     </section>

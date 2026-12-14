@@ -1,94 +1,157 @@
 @import "tailwindcss";
 
+/* ---------------------------------------------------------------
+   Fonts: self-hosted variable fonts (SIL Open Font License)
+   Mona Sans carries both display and body type through its width axis.
+   JetBrains Mono is only used where the content is literally code.
+---------------------------------------------------------------- */
+@font-face {
+  font-family: "Mona Sans";
+  src: url("/fonts/mona-sans-latin.woff2") format("woff2");
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono-latin.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ---------------------------------------------------------------
+   Tokens
+---------------------------------------------------------------- */
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Space Grotesk", "Inter", ui-sans-serif, sans-serif;
+  --font-sans: "Mona Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
 
-  --color-ink: #0f1117;
-  --color-surface: #171a23;
-  --color-accent: #b4a7f5; /* soft lavender */
-  --color-accent-2: #8fd8cf; /* soft mint */
+  /* Himalayan night */
+  --color-night: #0a1328;
+  --color-raised: #101b36;
+  --color-ridge: #1f2c50; /* hairlines and borders */
+  --color-snow: #eaf0fa; /* primary text */
+  --color-haze: #a3aec8; /* secondary text */
+  --color-dim: #8290b0; /* tertiary text, still AA on night */
 
-  --animate-spin-slow: spin 14s linear infinite;
-  --animate-marquee: marquee 30s linear infinite;
+  /* Accents */
+  --color-marigold: #f5b041;
+  --color-glacier: #8cb8ff;
+  --color-leaf: #5dd39e;
 
-  @keyframes marquee {
+  --container-page: 76rem;
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-drift: drift 60s ease-in-out infinite alternate;
+
+  @keyframes drift {
     from {
-      transform: translateX(0);
+      transform: translate3d(-2%, -1%, 0) rotate(-1deg);
     }
     to {
-      transform: translateX(-50%);
+      transform: translate3d(2%, 1.5%, 0) rotate(1deg);
     }
   }
 }
 
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 6rem;
-  color-scheme: dark;
+/* ---------------------------------------------------------------
+   Base
+---------------------------------------------------------------- */
+/* Base styles live in the base layer so Tailwind utilities can always override them
+   (unlayered CSS would beat every utility in Tailwind v4). Preflight already sizes images. */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-night);
+    color: var(--color-snow);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--color-marigold);
+    color: var(--color-night);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-marigold);
+    outline-offset: 3px;
+  }
+
+  /* Scrollbar */
+  html {
+    scrollbar-color: #2b3a64 var(--color-night);
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-night);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2b3a64;
+    border-radius: 999px;
+    border: 2px solid var(--color-night);
+  }
 }
 
-body {
-  margin: 0;
-  background: var(--color-ink);
-  color: #e6e6eb;
+/* ---------------------------------------------------------------
+   Type utilities
+---------------------------------------------------------------- */
+
+/* Expanded, heavy display cut of Mona Sans */
+@utility type-display {
   font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.92;
 }
 
-* {
-  box-sizing: border-box;
+/* Section headings: slightly less wide so long words still fit on phones */
+@utility type-heading {
+  font-family: var(--font-sans);
+  font-stretch: 112%;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  line-height: 1.02;
 }
 
-::selection {
-  background: var(--color-accent);
-  color: var(--color-ink);
+/* Small semi-expanded labels (sentence case, never all caps) */
+@utility type-label {
+  font-stretch: 108%;
+  font-weight: 600;
+  letter-spacing: -0.005em;
 }
 
-/* Keyboard focus that is visible everywhere */
-:focus-visible {
-  outline: 2px solid var(--color-accent-2);
-  outline-offset: 3px;
-  border-radius: 6px;
+/* Faint dot grid used behind code and diagram panels */
+@utility bg-dots {
+  background-image: radial-gradient(rgb(140 184 255 / 0.09) 1px, transparent 1px);
+  background-size: 18px 18px;
 }
 
-/* Scrollbar */
-::-webkit-scrollbar {
-  width: 10px;
-}
-::-webkit-scrollbar-track {
-  background: var(--color-ink);
-}
-::-webkit-scrollbar-thumb {
-  background: #2a2e3a;
-  border-radius: 999px;
-  border: 2px solid var(--color-ink);
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #3a3f4f;
-}
-
-@utility text-gradient {
-  background-image: linear-gradient(
-    100deg,
-    #c9bff8 0%,
-    #a9c4f2 50%,
-    #a3e3d8 100%
-  );
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-}
-
-@utility bg-grid {
-  background-image:
-    linear-gradient(to right, rgb(255 255 255 / 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 255 255 / 0.03) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
-}
-
+/* ---------------------------------------------------------------
+   Reduced motion: stop CSS loops; Framer Motion is handled by MotionConfig
+---------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -98,5 +161,6 @@ body {
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
