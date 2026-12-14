@@ -73,9 +73,10 @@ function Hero() {
           </motion.p>
 
           <motion.p variants={rise} className="mt-5 max-w-[54ch] text-[1.0625rem] leading-relaxed text-haze">
-            I started on the frontend with React, Next.js and TypeScript, and now build the APIs and databases
-            behind them with Python, FastAPI and SQL. Right now I&apos;m working with a team on a real-time QR
-            ordering system for restaurants.
+            I started on the frontend with React and TypeScript, and now build the APIs and databases behind
+            them with Node.js, Express, FastAPI and PostgreSQL. Most recently, as a software development intern
+            at J-NEX International, I built the company website and worked on a real-time QR ordering system for
+            restaurants.
           </motion.p>
 
           <motion.div variants={rise} className="mt-9 flex flex-wrap items-center gap-3">

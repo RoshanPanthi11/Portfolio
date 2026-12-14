@@ -8,6 +8,7 @@ import {
   SiPython,
   SiFastapi,
   SiNodedotjs,
+  SiSocketdotio,
   SiPostgresql,
   SiMysql,
   SiMongodb,
@@ -39,12 +40,13 @@ const skillGroups = [
   },
   {
     name: "Backend",
-    summary: "What I'm building up now: APIs that are secure and easy to change.",
+    summary: "What I'm building up now: APIs, real-time features and the data behind them.",
     skills: [
+      { name: "Node.js / Express", icon: SiNodedotjs, color: "#5FA04E", match: ["Node.js", "Express"] },
+      { name: "REST APIs", icon: Network, color: "#8CB8FF", match: ["FastAPI", "Express", "REST API"] },
+      { name: "Socket.IO", icon: SiSocketdotio, color: "#FFFFFF", match: ["Socket.IO"] },
       { name: "Python", icon: SiPython, color: "#FFD43B", match: ["Python"] },
       { name: "FastAPI", icon: SiFastapi, color: "#05A894", match: ["FastAPI"] },
-      { name: "REST APIs", icon: Network, color: "#8CB8FF", match: ["FastAPI", "Express", "REST API"] },
-      { name: "Node.js / Express", icon: SiNodedotjs, color: "#5FA04E", match: ["Node.js", "Express"] },
     ],
   },
   {

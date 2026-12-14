@@ -64,7 +64,7 @@ function Experience() {
         <SectionHeader
           id="experience-title"
           title="Experience"
-          intro="Where I've worked and studied. My current team project is under Projects."
+          intro="Where I've worked and studied, newest first."
         />
 
         <ol className="mt-12 md:mt-14">

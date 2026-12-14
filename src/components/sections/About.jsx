@@ -11,8 +11,8 @@ import Reveal from "../ui/Reveal";
 const facts = [
   { term: "Based in", detail: profile.location },
   { term: "Education", detail: "BSc CSIT, Trinity International College, 2025" },
-  { term: "Experience", detail: "Frontend Intern, TechTrust Digital Solution, 2025" },
-  { term: "Building now", detail: "A real-time restaurant ordering system, with a team" },
+  { term: "Latest role", detail: "Software Development Intern, J-NEX International, 2026" },
+  { term: "Before that", detail: "Frontend Intern, TechTrust Digital Solution, 2025" },
 ];
 
 const learning = ["Advanced FastAPI", "System design", "AI engineering", "RAG", "Cloud deployment", "Scalable backends"];
@@ -81,14 +81,16 @@ function About() {
                 every screen size.
               </p>
               <p>
-                During my internship at TechTrust Digital Solution I built responsive interfaces and connected
-                them to REST APIs. Since then I&apos;ve been growing my backend skills with Python, FastAPI and
-                SQL: authentication with JWT, role-based access, database migrations and background jobs.
+                As a frontend intern at TechTrust Digital Solution I built responsive interfaces and connected
+                them to REST APIs. At J-NEX International I moved across the stack: I built the company website
+                and worked with the team on a real-time restaurant ordering system, using Socket.IO and
+                PostgreSQL, Git branches and pull requests, and production deployments.
               </p>
               <p>
-                I care about software that is reliable, easy to change and still fast when real people use it.
-                These days that means real-time features in a restaurant ordering system, and experimenting with apps built on local
-                language models.
+                On my own projects I&apos;m going deeper on the backend with Python and FastAPI: JWT
+                authentication, role-based access, database migrations, background jobs and apps built on local
+                language models. I care about software that is reliable, easy to change and still fast when real
+                people use it.
               </p>
             </Reveal>
 

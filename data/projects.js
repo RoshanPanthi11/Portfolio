@@ -32,7 +32,7 @@ const projects = [
     context: "Confidential team project",
     year: "2026",
     problem:
-      "Guests scan a QR code at their table and order from their own phone. The order has to reach the kitchen at once, the waiter has to know when food is ready, and the cashier needs a correct bill at the end. I work on the staff side: the screens waiters and cooks use, and the APIs and real-time updates behind them.",
+      "Guests scan a QR code at their table and order from their own phone. The order has to reach the kitchen at once, the waiter has to know when food is ready, and the cashier needs a correct bill at the end. My part was the staff side: the screens waiters and cooks use, and the APIs and real-time updates behind them.",
     features: [
       "Guests order from their own phone by scanning a QR code, with no app to install",
       "New orders appear on the kitchen and bar screens in real time",
@@ -66,11 +66,11 @@ const projects = [
 
   {
     slug: "jnex-website",
-    title: "JNEX Nepal website",
+    title: "J-NEX corporate website",
     tagline: "Production website for a Japan–Nepal company in IT, fashion and media",
     category: "Frontend",
     featured: true,
-    context: "Production website",
+    context: "Internship at J-NEX International",
     year: "2026",
     problem:
       "A React single-page app is quick to use but hard for search engines to read. This site prerenders every page to static HTML at build time, so each page ships with its own title, description and structured data.",
