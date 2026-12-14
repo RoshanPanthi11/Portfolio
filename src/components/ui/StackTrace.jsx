@@ -118,11 +118,12 @@ function StackTrace() {
       className="relative rounded-[1.375rem] border border-ridge bg-raised/80 p-5 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.6)] backdrop-blur-sm sm:p-6"
     >
       <p className="text-sm text-dim">Follow a request through one of my projects</p>
+      {/* tighter on phones so all tabs fit from 360px up; narrower screens wrap rather than hide a tab */}
       <div
         role="tablist"
         aria-label="Request traces from my projects"
         onKeyDown={onKeyDown}
-        className="mt-3 flex gap-5 overflow-x-auto border-b border-ridge"
+        className="mt-3 flex flex-wrap gap-x-3 gap-y-1 border-b border-ridge sm:gap-x-5"
       >
         {traces.map((trace, i) => (
           <button
@@ -134,7 +135,7 @@ function StackTrace() {
             aria-controls={`trace-panel-${i}`}
             tabIndex={active === i ? 0 : -1}
             onClick={() => select(i)}
-            className={`relative shrink-0 pb-2.5 text-[14.5px] font-medium transition-colors ${
+            className={`relative shrink-0 whitespace-nowrap pb-2.5 text-[14px] font-medium transition-colors sm:text-[14.5px] ${
               active === i ? "text-snow" : "text-dim hover:text-haze"
             }`}
           >
